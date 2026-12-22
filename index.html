@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>灵感骰子 · Android 点子生成器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5ef;
+      --ink: #1d2020;
+      --muted: #575d57;
+      --line: #d9dbcf;
+      --lime: #ddfa69;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #6546bd; outline-offset: 4px; }
+    .shell { width: min(1060px, calc(100% - 64px)); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .header-row, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-row { min-height: 70px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+    .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--ink); color: var(--lime); font-size: 20px; }
+    .header-note, .eyebrow, footer { font-size: 13px; }
+    .header-note { color: var(--muted); }
+    main { padding-block: 60px 48px; }
+    .hero { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 40px; align-items: center; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0; font-weight: 700; letter-spacing: .09em; }
+    .eyebrow::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #79931f; }
+    h1 { font-size: clamp(44px, 6.6vw, 78px); line-height: 1.08; letter-spacing: -.075em; margin: 18px 0 22px; }
+    .intro { color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 32em; margin: 0; }
+    .art {
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+      min-height: 290px;
+      border: 1px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      background: radial-gradient(#8a9d4d 1px, transparent 1px) 0 0 / 19px 19px, var(--lime);
+    }
+    .art::before { content: ""; position: absolute; width: 225px; height: 225px; border: 1px solid #81953e; border-radius: 50%; }
+    .dice {
+      width: 120px;
+      height: 120px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      place-items: center;
+      padding: 16px;
+      background: #fffdf3;
+      border: 2px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 10px 13px 0 var(--ink);
+      transform: rotate(-16deg);
+    }
+    .pip { width: 15px; height: 15px; background: var(--ink); border-radius: 50%; }
+    .spark { position: absolute; top: 16%; right: 16%; font-size: 44px; line-height: 1; }
+    .spark-small { top: auto; right: auto; bottom: 15%; left: 16%; font-size: 27px; }
+    .generator { margin-top: 38px; border-top: 1px solid var(--line); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 19px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter { border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; color: var(--ink); background: transparent; font-size: 14px; }
+    .filter:hover { border-color: var(--ink); }
+    .filter[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+    .roll { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--ink); border-radius: 12px; padding: 11px 18px; background: var(--lime); color: var(--ink); font-weight: 750; }
+    .roll:hover { background: #cbed50; }
+    .result { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 28px 30px; background: #fff; border: 1px solid var(--line); border-radius: 22px; }
+    .category { display: inline-flex; padding: 4px 9px; border-radius: 5px; background: #eee9fc; color: #533a89; font-size: 12px; font-weight: 750; }
+    h2 { font-size: clamp(26px, 4vw, 37px); line-height: 1.2; letter-spacing: -.04em; margin: 10px 0 8px; }
+    .description { margin: 0; line-height: 1.65; color: var(--muted); }
+    .store-link { display: grid; justify-items: center; gap: 6px; color: var(--muted); font-size: 12px; text-decoration: none; }
+    .store-link:hover { color: var(--ink); text-decoration: underline; }
+    .store-logo { display: flex; align-items: center; width: 148px; height: 49px; overflow: hidden; border-radius: 9px; border: 1px solid var(--line); background: #fcfcfc; }
+    .store-logo img { width: 100%; height: auto; display: block; }
+    footer { border-top: 1px solid var(--line); padding-block: 18px; color: var(--muted); }
+
+    @media (max-width: 700px) {
+      .shell { width: calc(100% - 36px); }
+      main { padding-block: 34px; }
+      .hero { grid-template-columns: 1fr; gap: 24px; }
+      .art { min-height: 218px; }
+      .art::before { width: 176px; height: 176px; }
+      .dice { width: 100px; height: 100px; }
+      .spark { font-size: 32px; }
+      .spark-small { font-size: 20px; }
+      .generator { margin-top: 26px; }
+      .result { grid-template-columns: 1fr; justify-items: start; gap: 18px; padding: 22px; }
+    }
+    @media (max-width: 380px) {
+      .filter { padding-inline: 12px; }
+      .header-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell header-row">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> 灵感骰子</div>
+      <span class="header-note">Android 点子生成器</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">随机应用创意</p>
+        <h1 id="page-title">今天做什么<br>小应用？</h1>
+        <p class="intro">选一个感兴趣的类别，掷一次骰子，抽个周末就能动手做的 Android 应用点子。</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <span class="spark">✦</span>
+        <div class="dice">
+          <span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span>
+        </div>
+        <span class="spark spark-small">✦</span>
+      </div>
+    </section>
+
+    <section class="generator" aria-label="抽取应用点子">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="应用类别">
+          <button class="filter" type="button" data-category="全部" aria-pressed="true">全部</button>
+          <button class="filter" type="button" data-category="效率" aria-pressed="false">效率</button>
+          <button class="filter" type="button" data-category="生活" aria-pressed="false">生活</button>
+          <button class="filter" type="button" data-category="创意" aria-pressed="false">创意</button>
+        </div>
+        <button class="roll" type="button"><span aria-hidden="true">⚄</span> 掷骰子</button>
+      </div>
+      <article class="result" aria-labelledby="idea-title">
+        <div role="status" aria-atomic="true">
+          <span class="category"></span>
+          <h2 id="idea-title"></h2>
+          <p class="description"></p>
+        </div>
+        <a class="store-link" target="_blank" rel="noopener noreferrer" aria-label="在 Google Play 搜索相似应用（新标签页）">
+          <span class="store-logo"><img src="img/googleplay.png" alt="Google Play" width="512" height="347"></span>
+          <span>看看相似应用 ↗</span>
+        </a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="shell">灵感骰子 <span>适合周末的小项目</span></footer>
+
+  <script>
+    const ideas = [
+      { category: "效率", title: "三件事清单", description: "每天只写三项任务。做完一项就划掉，下次打开还能接着用。", query: "daily three tasks" },
+      { category: "效率", title: "专注计时瓶", description: "设一个 25 分钟的计时器。每完成一轮，就往虚拟玻璃瓶里放一颗星星。", query: "pomodoro timer" },
+      { category: "效率", title: "稍后再决定", description: "记下暂时拿不定主意的事，第二天再回来把它标为「去做」或「放下」。", query: "decision journal" },
+      { category: "生活", title: "冰箱先吃什么", description: "记下食材和到期日，把快到期的食材提前排到清单上方。", query: "food expiration tracker" },
+      { category: "生活", title: "阳台浇水簿", description: "给每盆植物起个名字，记录上次浇水日期，一眼看出今天该照顾谁。", query: "plant watering tracker" },
+      { category: "生活", title: "散步口袋", description: "每次散步记一个路上看到的小细节，周末翻翻这一周的记录。", query: "walking journal" },
+      { category: "创意", title: "今日配色", description: "随机挑三种颜色，拼成一张配色卡。遇到喜欢的组合就收藏起来。", query: "color palette generator" },
+      { category: "创意", title: "一分钟涂鸦", description: "从路线、雨伞、月球之类的词里抽一个题目，给自己一分钟画完。", query: "drawing prompt timer" },
+      { category: "创意", title: "故事开头盒", description: "随机抽取一个人物、地点和物件，用它们写出故事的第一句。", query: "story prompt generator" }
+    ];
+
+    const filters = [...document.querySelectorAll(".filter")];
+    const tag = document.querySelector(".category");
+    const title = document.querySelector("#idea-title");
+    const description = document.querySelector(".description");
+    const storeLink = document.querySelector(".store-link");
+    let selectedCategory = "全部";
+    let currentIdea;
+
+    function rollIdea() {
+      const candidates = ideas.filter(idea =>
+        idea !== currentIdea && (selectedCategory === "全部" || idea.category === selectedCategory)
+      );
+      currentIdea = candidates[Math.floor(Math.random() * candidates.length)];
+      tag.textContent = currentIdea.category;
+      title.textContent = currentIdea.title;
+      description.textContent = currentIdea.description;
+      const search = new URLSearchParams({ q: currentIdea.query, c: "apps" });
+      storeLink.href = `https://play.google.com/store/search?${search}`;
+    }
+
+    for (const filter of filters) {
+      filter.addEventListener("click", () => {
+        if (filter.dataset.category === selectedCategory) return;
+        selectedCategory = filter.dataset.category;
+        for (const option of filters) {
+          option.setAttribute("aria-pressed", String(option === filter));
+        }
+        if (selectedCategory !== "全部" && currentIdea.category !== selectedCategory) rollIdea();
+      });
+    }
+
+    document.querySelector(".roll").addEventListener("click", rollIdea);
+    rollIdea();
+  </script>
+</body>
+</html>
